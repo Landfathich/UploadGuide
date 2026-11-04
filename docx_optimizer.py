@@ -8,6 +8,14 @@ from PIL import Image
 
 from constants import TEMP_DIR
 
+def convert_to_rgb(image):
+    if image.mode in ("RGBA", "LA") or "transparency" in image.info:
+        image = image.convert("RGBA")
+        background = Image.new("RGBA", image.size, "WHITE")
+        background.alpha_composite(image)
+        return background.convert("RGB")
+
+    return image.convert("RGB")
 
 def select_word_file() -> str:
     """Выбор Word файла через проводник"""
@@ -52,8 +60,7 @@ def extract_images_from_docx(docx_path, output_dir=TEMP_DIR / "images", jpeg_qua
                 with z.open(file_info) as source:
                     try:
                         image = Image.open(source)
-                        if image.mode in ("RGBA", "P"):
-                            image = image.convert("RGB")
+                        image = convert_to_rgb(image)
                         image.save(jpeg_path, format="JPEG", quality=jpeg_quality)
                     except Exception as e:
                         print(f"⚠ Не удалось обработать {file_info.filename}: {e}")
@@ -88,8 +95,7 @@ def compress_images_in_docx(input_path, jpeg_quality=1):
                     try:
                         image = Image.open(io.BytesIO(data))
                         img_io = io.BytesIO()
-                        if image.mode in ("RGBA", "P"):
-                            image = image.convert("RGB")
+                        image = convert_to_rgb(image)
                         image.save(img_io, format='JPEG', quality=jpeg_quality)
                         img_io.seek(0)
                         data = img_io.read()
