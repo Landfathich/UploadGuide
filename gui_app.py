@@ -11,6 +11,7 @@ import constants
 from main import mainAction
 from upload_manager.level_cache import save_last_level, load_next_order
 from utils import Status
+from version import APP_VERSION
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
@@ -107,6 +108,13 @@ class ModernGuideUploaderApp:
 
         mode_frame = ctk.CTkFrame(self.header_frame, fg_color="transparent")
         mode_frame.pack(side='right', padx=30, pady=20)
+
+        ctk.CTkLabel(
+            mode_frame,
+            text=f"v{APP_VERSION}",
+            font=ctk.CTkFont(size=12),
+            text_color="gray"
+        ).pack(side='left', padx=(0, 20))
 
         ctk.CTkLabel(mode_frame, text="Mode:", font=ctk.CTkFont(weight="bold")).pack(side='left', padx=(0, 10))
 
